@@ -158,15 +158,21 @@ def evaluar(lic, cfg, hoy):
 
     nombre = lic.get("Nombre", "")
     texto_items = " ".join(
-        f"{i.get('NombreProducto','')} {i.get('Descripcion','')} {i.get('Categoria','')}"
-        for i in items
+        f"{i.get('NombreProducto','')} {i.get('Descripcion','')}" for i in items
     )
-    texto = normalizar(f"{nombre} {lic.get('Descripcion','')} {texto_items}")
+    categorias = normalizar(" ".join(str(i.get("Categoria", "")) for i in items))
+    # Los rubros se buscan solo en el nombre y la descripcion de la licitacion: las
+    # categorias de los items generan falsos positivos (ej. "fuente de alimentacion").
+    texto = normalizar(f"{nombre} {lic.get('Descripcion','')}")
+    texto_todo = f"{texto} {normalizar(texto_items)}"
 
     # Exclusiones duras
     for palabra in cfg["palabras_excluir"]:
-        if contiene(texto, palabra):
+        if contiene(texto_todo, palabra):
             return None, f"excluida por '{palabra}'"
+    for palabra in cfg.get("categorias_excluir", []):
+        if contiene(categorias, palabra):
+            return None, "categoria de items excluida (medica/clinica)"
 
     # Rubros: cuenta coincidencias por grupo
     rubros = []
@@ -238,7 +244,7 @@ def evaluar(lic, cfg, hoy):
     try:
         if reclamos is not None and int(reclamos) >= cfg["reclamos_alerta"]:
             pts -= 5
-            senales.append(f"organismo con {reclamos} reclamos")
+            senales.append("organismo con muchos reclamos")
     except (TypeError, ValueError):
         pass
 
@@ -258,6 +264,7 @@ def evaluar(lic, cfg, hoy):
         "Cierre": cierre.strftime("%Y-%m-%d %H:%M") if cierre else "",
         "Dias para cierre": dias,
         "Senales": "; ".join(senales),
+        "Reclamos organismo": reclamos,
         "Items": len(items),
         "Link": URL_FICHA.format(codigo),
     }
@@ -331,7 +338,14 @@ def main():
     candidatas = [l for l in activas
                   if not any(contiene(normalizar(l.get("Nombre", "")), p)
                              for p in cfg["palabras_excluir"])]
-    print(f"  {len(candidatas)} pasan el prefiltro de exclusiones")
+    if cfg.get("prefiltro_por_nombre", True):
+        claves = [p for ps in cfg["rubros"].values() for p in ps]
+        regex_re = re.compile(cfg["regex_relicitacion"])
+        def interesa(l):
+            n = normalizar(l.get("Nombre", ""))
+            return any(contiene(n, p) for p in claves) or regex_re.search(n)
+        candidatas = [l for l in candidatas if interesa(l)]
+    print(f"  {len(candidatas)} pasan el prefiltro por nombre (son las que se consultan en detalle)")
 
     filas, nuevas, descartes = [], 0, {}
     for n, l in enumerate(candidatas, 1):
