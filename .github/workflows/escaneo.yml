@@ -1,0 +1,56 @@
+name: Escaneo diario de licitaciones
+
+on:
+  schedule:
+    # 10:17 UTC = 07:17 en Chile (horario de verano). Ajusta si quieres.
+    - cron: "17 10 * * *"
+  workflow_dispatch:
+    inputs:
+      max_detalle:
+        description: "Maximo de detalles nuevos a bajar (vacio = el de config.json)"
+        required: false
+        default: ""
+
+jobs:
+  escanear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # Guarda los detalles ya bajados entre corridas para no gastar consultas
+      - name: Restaurar cache de detalles
+        uses: actions/cache@v4
+        with:
+          path: cache_detalle
+          key: detalle-${{ github.run_id }}
+          restore-keys: detalle-
+
+      - name: Limpiar cache antigua (mas de 60 dias)
+        run: find cache_detalle -type f -mtime +60 -delete 2>/dev/null || true
+
+      - name: Correr escaner
+        env:
+          MP_TICKET: ${{ secrets.MP_TICKET }}
+        run: |
+          if [ -n "${{ github.event.inputs.max_detalle }}" ]; then
+            python escaner_licitaciones.py --max-detalle "${{ github.event.inputs.max_detalle }}"
+          else
+            python escaner_licitaciones.py
+          fi
+
+      - name: Publicar Excel del dia
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oportunidades-${{ github.run_number }}
+          path: resultados/
+          retention-days: 30
+          if-no-files-found: warn

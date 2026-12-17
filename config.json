@@ -1,0 +1,34 @@
+{
+  "regiones": [],
+  "tipos_permitidos": ["L1", "LE", "LP"],
+  "monto_min_clp": 1000000,
+  "monto_max_clp": 50000000,
+  "dias_minimos_para_cierre": 4,
+  "reclamos_alerta": 10,
+
+  "valor_utm_clp": 70000,
+  "valor_uf_clp": 40000,
+  "valor_usd_clp": 950,
+
+  "pausa_segundos": 1.2,
+  "max_detalles_por_corrida": 3000,
+
+  "regex_relicitacion": "(segundo|tercer|nuevo|2do|3er|2°|re-?)\\s*(llamado|licitacion)|relicitacion|\\bre-?licita",
+
+  "rubros": {
+    "Aseo y sanitizacion": ["aseo", "limpieza", "sanitizacion", "desratizacion", "fumigacion", "control de plagas", "lavado de", "limpieza de vidrios"],
+    "Mantencion y reparaciones": ["mantencion", "mantenimiento", "reparacion", "pintura", "gasfiteria", "electricidad", "cerrajeria", "techumbre", "climatizacion", "aire acondicionado"],
+    "Areas verdes": ["areas verdes", "jardineria", "poda", "paisajismo", "riego"],
+    "Impresion y senaletica": ["impresion", "imprenta", "graficas", "pendon", "senaletica", "letrero", "folleteria", "dipticos", "afiches"],
+    "Alimentacion y eventos": ["catering", "coffee break", "colacion", "alimentacion", "banqueteria", "almuerzo", "servicio de cafeteria", "produccion de evento", "amplificacion", "arriendo de carpa", "toldo"],
+    "Transporte": ["transporte de pasajeros", "traslado", "arriendo de vehiculo", "fletes", "mudanza", "arriendo de bus"],
+    "Mobiliario y suministros": ["mobiliario", "sillas", "escritorios", "articulos de oficina", "utiles de aseo", "vestuario", "uniformes", "ropa de trabajo"]
+  },
+
+  "palabras_excluir": [
+    "medicamento", "farmaco", "insumos medicos", "insumos clinicos", "dispositivo medico", "laboratorio clinico",
+    "examen", "reactivo", "quirurgic", "dental", "oncolog", "dialisis",
+    "software", "licencia", "consultoria", "asesoria", "estudio de", "diseno de ingenieria",
+    "armamento", "municion", "combustible", "petroleo", "obra civil", "construccion de", "pavimentacion"
+  ]
+}
