@@ -346,6 +346,27 @@ def main():
         candidatas = [l for l in candidatas if interesa(l)]
     print(f"  {len(candidatas)} pasan el prefiltro por nombre (son las que se consultan en detalle)")
 
+    # Mapa unidad de compra -> region, aprendido de los detalles ya guardados.
+    # El prefijo del codigo (ej. "2341" en "2341-15-LE26") identifica la unidad
+    # compradora; si ya sabemos que esta fuera de las regiones elegidas, no
+    # gastamos una consulta en ella.
+    region_unidad = {}
+    if cfg["regiones"] and CACHE_DIR.exists():
+        for f in CACHE_DIR.glob("*.json"):
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+                reg = (d.get("Comprador") or {}).get("RegionUnidad")
+                if reg:
+                    region_unidad[str(d.get("CodigoExterno", "")).split("-")[0]] = reg
+            except (ValueError, OSError):
+                pass
+        regiones_norm = [normalizar(r) for r in cfg["regiones"]]
+        antes = len(candidatas)
+        candidatas = [l for l in candidatas
+                      if (u := str(l.get("CodigoExterno", "")).split("-")[0]) not in region_unidad
+                      or any(r in normalizar(region_unidad[u]) for r in regiones_norm)]
+        print(f"  {antes - len(candidatas)} saltadas por ser de unidades conocidas fuera de la region")
+
     filas, nuevas, descartes = [], 0, {}
     for n, l in enumerate(candidatas, 1):
         codigo = l.get("CodigoExterno")
