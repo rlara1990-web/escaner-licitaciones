@@ -88,6 +88,31 @@
       "vestuario",
       "uniformes",
       "ropa de trabajo"
+    ],
+    "Pintura, remodelacion y obras menores": [
+      "pintura",
+      "remodelacion",
+      "ampliacion",
+      "habilitacion",
+      "mejoramiento",
+      "normalizacion",
+      "reparacion de",
+      "reposicion de",
+      "obras menores",
+      "conservacion de",
+      "cubierta",
+      "techumbre",
+      "cierre perimetral",
+      "tabiqueria",
+      "revestimiento",
+      "pisos",
+      "banos",
+      "servicios higienicos",
+      "ventanas",
+      "impermeabilizacion",
+      "construccion de sala",
+      "construccion de bodega",
+      "construccion de cierre"
     ]
   },
   "palabras_excluir": [
@@ -113,8 +138,6 @@
     "municion",
     "combustible",
     "petroleo",
-    "obra civil",
-    "construccion de",
     "pavimentacion",
     "electrocirugia",
     "colonoscopia",
@@ -132,7 +155,14 @@
     "hardware",
     "computacional",
     "residuos peligrosos",
-    "caldera"
+    "caldera",
+    "puente",
+    "edificio",
+    "pavimentacion",
+    "alcantarillado",
+    "agua potable rural",
+    "diseno de",
+    "estudio de prefactibilidad"
   ],
   "prefiltro_por_nombre": true,
   "categorias_excluir": [

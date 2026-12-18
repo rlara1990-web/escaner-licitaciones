@@ -238,8 +238,7 @@ def evaluar(lic, cfg, hoy):
         pts += 5
         senales.append("bases mencionan subcontratacion")
     if str(lic.get("Obras", "")).strip() in ("1", "2"):
-        pts -= 5
-        senales.append("es obra (mas exigente)")
+        senales.append("es obra: revisar registro de contratistas, garantias y visita a terreno")
     reclamos = lic.get("CantidadReclamos")
     try:
         if reclamos is not None and int(reclamos) >= cfg["reclamos_alerta"]:
