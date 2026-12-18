@@ -1,5 +1,7 @@
 {
-  "regiones": [],
+  "regiones": [
+    "Valparaíso"
+  ],
   "tipos_permitidos": [
     "L1",
     "LE",
